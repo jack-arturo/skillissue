@@ -8,6 +8,9 @@ export async function onRequestPost({ request, env }) {
     if (!db) return jsonResponse({ success: false, error: 'Lead database is unavailable.' }, 500);
 
     const body = await parseRequestBody(request);
+    // Hidden field on the form. Only bots fill it in, so say yes and do nothing.
+    if (clean(body.website)) return jsonResponse({ success: true, message: 'Signup captured.' });
+
     const email = clean(body.email, 320).toLowerCase();
     const name = clean(body.name);
     const organization = clean(body.organization);

@@ -7,6 +7,8 @@
 
 ## Smoke
 
+Production requires a Turnstile token (`TURNSTILE_SECRET_KEY` is set on the Pages project), so a bare `curl` signup is refused with a 400. Use a preview deployment or the site's own form.
+
 ```bash
 curl -sS https://skillissue.sh/api/signup \
   -H 'Content-Type: application/json' -H 'X-Requested-With: fetch' \
