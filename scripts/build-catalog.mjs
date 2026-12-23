@@ -12,6 +12,12 @@ import crypto from "node:crypto";
 import { execFileSync, execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
+
+// Public Turnstile site key. The secret is the Pages variable
+// TURNSTILE_SECRET_KEY; without it functions/api/signup.js skips the check.
+const TURNSTILE_SITE_KEY =
+  process.env.TURNSTILE_SITE_KEY || "0x4AAAAAAG8JTV0Bs15FbtL_";
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
 const strict = process.argv.includes("--strict");
@@ -1392,6 +1398,7 @@ fs.writeFileSync(
             <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
             <input type="hidden" name="source" value="skillissue-hub">
             <button type="submit" class="btn btn-primary">Subscribe</button>
+            <div class="cf-turnstile" data-sitekey="${TURNSTILE_SITE_KEY}" data-theme="auto" data-size="flexible" data-appearance="interaction-only"></div>
             <p class="form-msg" id="signup-msg" hidden></p>
           </form>
         </div>
@@ -1402,6 +1409,7 @@ fs.writeFileSync(
         </div>
       </div>
     </section>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <script>
     (function(){
       var f=document.getElementById('signup'); if(!f)return;
@@ -1410,12 +1418,14 @@ fs.writeFileSync(
         var msg=document.getElementById('signup-msg');
         var fd=new FormData(f);
         var body=Object.fromEntries(fd.entries());
+        if(!body['cf-turnstile-response']){msg.hidden=false;msg.textContent='Still checking you are human. Give it a second and hit Subscribe again.';return;}
         try{
           var r=await fetch('/api/signup',{method:'POST',headers:{'Content-Type':'application/json','X-Requested-With':'fetch'},body:JSON.stringify(body)});
           var j={}; try{j=await r.json()}catch(_){}
           msg.hidden=false;
           msg.textContent=r.ok?(j.message||'Signed up.'):(j.error||'Signup failed — try again later.');
         }catch(_){msg.hidden=false;msg.textContent='Network error — try again later.'}
+        if(window.turnstile)window.turnstile.reset();
       });
     })();
     </script>`,
